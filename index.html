@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>자유게시판</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <!-- 로그인 / 회원가입 화면 -->
+    <section id="authGate" class="auth-gate">
+        <div class="auth-card">
+            <p class="eyebrow">COMMUNITY</p>
+            <h1>자유게시판</h1>
+            <p class="subtitle">로그인하고 다양한 이야기를 나눠보세요.</p>
+
+            <form id="loginForm" class="auth-form">
+                <h2>로그인</h2>
+
+                <label for="loginEmail">이메일</label>
+                <input
+                    type="email"
+                    id="loginEmail"
+                    autocomplete="email"
+                    placeholder="이메일 주소"
+                    required
+                >
+
+                <label for="loginPassword">비밀번호</label>
+                <input
+                    type="password"
+                    id="loginPassword"
+                    autocomplete="current-password"
+                    placeholder="비밀번호"
+                    required
+                >
+
+                <button type="submit" class="button primary auth-submit">
+                    로그인
+                </button>
+            </form>
+
+            <form id="signupForm" class="auth-form" hidden>
+                <h2>회원가입</h2>
+
+                <label for="signupNickname">닉네임</label>
+                <input
+                    type="text"
+                    id="signupNickname"
+                    maxlength="30"
+                    placeholder="게시판에서 사용할 닉네임"
+                    required
+                >
+
+                <label for="signupEmail">이메일</label>
+                <input
+                    type="email"
+                    id="signupEmail"
+                    autocomplete="email"
+                    placeholder="이메일 주소"
+                    required
+                >
+
+                <label for="signupPassword">비밀번호</label>
+                <input
+                    type="password"
+                    id="signupPassword"
+                    minlength="6"
+                    autocomplete="new-password"
+                    placeholder="6자 이상"
+                    required
+                >
+
+                <button type="submit" class="button primary auth-submit">
+                    회원가입
+                </button>
+            </form>
+
+            <button
+                type="button"
+                id="showSignupButton"
+                class="button light auth-switch"
+            >
+                회원가입
+            </button>
+
+            <button
+                type="button"
+                id="showLoginButton"
+                class="button light auth-switch"
+                hidden
+            >
+                로그인 화면으로
+            </button>
+
+            <button
+                type="button"
+                id="guestBrowseButton"
+                class="guest-link"
+            >
+                로그인하지 않고 게시글 둘러보기
+            </button>
+
+            <p id="authMessage" class="auth-message" role="status"></p>
+        </div>
+    </section>
+
+
+    <!-- 게시판 전체 화면 -->
+    <div id="boardApp" hidden>
+
+        <!-- 상단 사용자 메뉴 -->
+        <div class="auth-toolbar">
+
+            <div class="auth-toolbar-left">
+                <span id="authStatus">비회원으로 이용 중</span>
+
+                <button
+                    type="button"
+                    class="button light"
+                    id="showAuthButton"
+                >
+                    회원가입 / 로그인
+                </button>
+            </div>
+
+            <div class="auth-toolbar-right">
+
+                <a
+                    href="mypage.html"
+                    class="button light"
+                    id="mypageButton"
+                    hidden
+                >
+                    마이페이지
+                </a>
+
+                <button
+                    type="button"
+                    class="button light"
+                    id="logoutButton"
+                    hidden
+                >
+                    로그아웃
+                </button>
+
+            </div>
+        </div>
+
+
+        <!-- 메인 헤더 -->
+        <header class="page-header">
+
+            <div class="header-brand">
+                <p class="eyebrow">COMMUNITY</p>
+                <h1>자유게시판</h1>
+                <p class="subtitle">
+                    관심 있는 이야기를 자유롭게 나눠보세요.
+                </p>
+            </div>
+
+        </header>
+
+
+        <!-- 게시판 레이아웃 -->
+        <div class="board-layout">
+
+
+            <!-- 왼쪽 카테고리 메뉴 -->
+            <aside class="category-sidebar">
+
+                <div class="category-heading">
+                    <div class="category-heading-icon">☰</div>
+
+                    <div>
+                        <h3>탐색</h3>
+                        <p>관심 있는 주제를 선택하세요.</p>
+                    </div>
+                </div>
+
+                <nav
+                    id="categoryMenu"
+                    class="category-menu"
+                    aria-label="게시글 카테고리"
+                >
+
+                    <button
+                        type="button"
+                        class="category-button active"
+                        data-category="all"
+                    >
+                        <span>전체 게시글</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="category-button"
+                        data-category="취미"
+                    >
+                        <span>취미</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="category-button"
+                        data-category="여행"
+                    >
+                        <span>여행</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="category-button"
+                        data-category="운동"
+                    >
+                        <span>운동</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="category-button"
+                        data-category="게임"
+                    >
+                        <span>게임</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="category-button"
+                        data-category="맛집"
+                    >
+                        <span>맛집</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="category-button"
+                        data-category="일상"
+                    >
+                        <span>일상</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="category-button"
+                        data-category="기타"
+                    >
+                        <span>기타</span>
+                    </button>
+
+                </nav>
+
+            </aside>
+
+
+            <!-- 오른쪽 게시글 피드 -->
+            <main class="board-main">
+
+                <section class="panel list-panel">
+
+                    <!-- 피드 상단 -->
+                    <div class="list-top">
+
+                        <div class="feed-heading">
+                            <h2>
+                                <span id="listTitle">전체 게시글</span>
+                                <span class="count" id="postCount">0</span>
+                            </h2>
+
+                            <p>사람들의 다양한 이야기를 확인해 보세요.</p>
+                        </div>
+
+
+                        <!-- 검색 및 글쓰기 -->
+                        <div class="list-tools">
+
+                            <div class="search-area">
+
+                                <select id="searchType" aria-label="검색 기준">
+                                    <option value="title">제목</option>
+                                    <option value="author">작성자</option>
+                                    <option value="content">내용</option>
+                                </select>
+
+                                <input
+                                    type="search"
+                                    id="searchInput"
+                                    placeholder="게시글 검색"
+                                >
+
+                                <button
+                                    type="button"
+                                    class="button dark"
+                                    id="searchButton"
+                                >
+                                    검색
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="button light"
+                                    id="resetSearchButton"
+                                >
+                                    초기화
+                                </button>
+
+                            </div>
+
+
+                            <a
+                                href="write.html"
+                                class="button primary write-list-button"
+                                id="toolbarWriteButton"
+                                hidden
+                            >
+                                ＋ 글쓰기
+                            </a>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- SNS 스타일 게시글 목록 -->
+                    <div
+                        id="postList"
+                        class="post-feed"
+                        aria-live="polite"
+                    >
+                        <div class="empty">
+                            게시글을 불러오는 중입니다.
+                        </div>
+                    </div>
+
+
+                    <!-- 페이지 이동 -->
+                    <div id="pagination" class="pagination"></div>
+
+                </section>
+
+            </main>
+
+        </div>
+
+
+        <!-- 문의사항 -->
+        <section class="contact-panel" aria-labelledby="contactTitle">
+
+            <div class="contact-heading">
+
+                <span class="contact-icon">✉</span>
+
+                <div>
+                    <h2 id="contactTitle">문의사항</h2>
+                    <p>
+                        게시판 이용 중 궁금한 점이나 불편한 점을 남겨주세요.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <form id="contactForm" class="contact-form">
+
+                <input
+                    name="name"
+                    placeholder="이름"
+                    aria-label="이름"
+                    required
+                >
+
+                <input
+                    name="email"
+                    type="email"
+                    placeholder="이메일"
+                    aria-label="이메일"
+                    required
+                >
+
+                <textarea
+                    name="message"
+                    placeholder="문의 내용을 입력해주세요"
+                    aria-label="문의 내용"
+                    required
+                ></textarea>
+
+                <button type="submit" class="button primary">
+                    문의 보내기
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- 하단 -->
+        <footer>
+            COMMUNITY · 함께 만드는 편안한 소통 공간
+        </footer>
+
+    </div>
+
+</div>
+
+
+<!-- Supabase 라이브러리 -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- 게시판 JavaScript -->
+<script src="script.js"></script>
+
+
+<!-- 문의하기 n8n 연동 -->
+<script>
+
+const WEBHOOK_URL =
+    ""https://insujun.app.n8n.cloud/webhook/contact";";
+
+const contactForm = document.getElementById("contactForm");
+
+if (contactForm) {
+
+    contactForm.addEventListener("submit", async (e) => {
+
+        e.preventDefault();
+
+        const data = Object.fromEntries(
+            new FormData(e.target)
+        );
+
+        try {
+
+            const res = await fetch(WEBHOOK_URL, {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(data)
+            });
+
+            if (!res.ok) {
+                throw new Error("상태 코드 " + res.status);
+            }
+
+            alert("문의가 전송되었습니다!");
+
+            e.target.reset();
+
+        } catch (err) {
+
+            alert("전송 실패: " + err.message);
+
+        }
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>

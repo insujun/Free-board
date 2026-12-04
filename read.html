@@ -1,0 +1,626 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>게시글 보기 - 자유게시판</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* =====================================
+           게시글 상세 화면 전용 디자인
+           다른 페이지에는 영향을 주지 않음
+        ===================================== */
+
+        #readPanel {
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        #readContent.detail-panel {
+            display: block;
+            padding: 0;
+            overflow: hidden;
+            border: 1px solid #e8eaf0;
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: 0 8px 28px rgba(30, 40, 70, 0.06);
+        }
+
+        #readContent[hidden] {
+            display: none !important;
+        }
+
+        #readError[hidden] {
+            display: none !important;
+        }
+
+        /* 게시글 제목 영역 */
+        #readContent .detail-heading {
+            padding: 30px 34px 24px;
+            border-bottom: 1px solid #edf0f4;
+        }
+
+        #readContent .detail-category {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            margin-bottom: 15px;
+            border-radius: 20px;
+            background: #eef3ff;
+            color: #4263b5;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        #readContent #detailTitle {
+            margin: 0 0 18px;
+            color: #202536;
+            font-size: 27px;
+            line-height: 1.45;
+            font-weight: 750;
+            word-break: keep-all;
+        }
+
+        #readContent .post-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            color: #858b99;
+            font-size: 13px;
+        }
+
+        #readContent .post-meta span + span::before {
+            content: "·";
+            margin-right: 10px;
+            color: #c2c6cf;
+        }
+
+        /* 게시글 본문 */
+        #readContent .detail-content {
+            min-height: 220px;
+            padding: 34px;
+            color: #353b49;
+            font-size: 16px;
+            line-height: 1.95;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        /* 좋아요 / 수정 / 삭제 */
+        #readContent .detail-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 20px 34px;
+            border-top: 1px solid #edf0f4;
+            border-bottom: 1px solid #edf0f4;
+            background: #fcfcfd;
+        }
+
+        #readContent .like-button {
+            min-height: 42px;
+            border-radius: 22px;
+            padding: 0 18px;
+            font-weight: 700;
+        }
+
+        #readContent .like-button.liked {
+            background: #fff0f1;
+            border-color: #ffd4d8;
+            color: #e34d62;
+        }
+
+        #readContent .action-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        #readContent .action-group button {
+            min-width: 62px;
+        }
+
+        /* 게시글 수정 폼 */
+        #readContent .edit-form {
+            padding: 26px 34px;
+            border-bottom: 1px solid #edf0f4;
+            background: #f8faff;
+        }
+
+        #readContent .edit-form h3 {
+            margin: 0 0 20px;
+            color: #252b3a;
+        }
+
+        #readContent .edit-form label {
+            display: block;
+            margin: 14px 0 7px;
+            color: #555d6d;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        #readContent .edit-form input,
+        #readContent .edit-form select,
+        #readContent .edit-form textarea {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        #readContent .edit-form textarea {
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        /* 댓글 영역 */
+        #readContent .comments-area {
+            padding: 30px 34px 34px;
+        }
+
+        #readContent .comments-area h3 {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0 0 20px;
+            color: #252b3a;
+            font-size: 19px;
+        }
+
+        #readContent .comments-area .count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 25px;
+            height: 25px;
+            padding: 0 7px;
+            border-radius: 20px;
+            background: #eef3ff;
+            color: #4263b5;
+            font-size: 12px;
+        }
+
+        /* 댓글 입력 */
+        #readContent .comment-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 25px;
+            padding: 16px;
+            border: 1px solid #e7eaf0;
+            border-radius: 13px;
+            background: #fafbfc;
+        }
+
+        #readContent .comment-form textarea {
+            width: 100%;
+            min-height: 80px;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid #e3e6ed;
+            border-radius: 9px;
+            background: #fff;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: vertical;
+        }
+
+        #readContent .comment-form button {
+            align-self: flex-end;
+            min-width: 100px;
+        }
+
+        /* 댓글 목록 */
+        #readContent .comment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        #readContent .comment-item {
+            padding: 21px 0;
+            border-bottom: 1px solid #edf0f4;
+        }
+
+        #readContent .comment-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        #readContent .comment-main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        #readContent .comment-author {
+            margin-bottom: 8px;
+            color: #303747;
+            font-size: 14px;
+            font-weight: 750;
+        }
+
+        #readContent .comment-text {
+            color: #4a5060;
+            font-size: 14px;
+            line-height: 1.75;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        #readContent .comment-date {
+            margin-top: 8px;
+            color: #a0a5b0;
+            font-size: 12px;
+        }
+
+        #readContent .comment-buttons {
+            display: flex;
+            flex-shrink: 0;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #readContent .comment-action {
+            padding: 4px 2px;
+            border: 0;
+            background: transparent;
+            color: #818898;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        #readContent .comment-action:hover {
+            color: #4263b5;
+        }
+
+        #readContent .comment-action.delete-action:hover {
+            color: #e34d62;
+        }
+
+        /* 답글 */
+        #readContent .comment-replies {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 18px 0 0 16px;
+            padding: 16px 18px;
+            border-left: 2px solid #e5eaf5;
+            border-radius: 0 10px 10px 0;
+            background: #f8f9fc;
+        }
+
+        #readContent .comment-reply-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        #readContent .reply-mark {
+            color: #8c9bc0;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        #readContent .comment-reply-item .comment-author {
+            font-size: 13px;
+        }
+
+        #readContent .comment-reply-item .comment-text {
+            font-size: 13px;
+        }
+
+        /* 답글 입력 폼 */
+        #readContent .reply-form-wrap {
+            margin-top: 12px;
+        }
+
+        #readContent .reply-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 12px;
+            padding: 14px;
+            border: 1px solid #e5e9f1;
+            border-radius: 11px;
+            background: #f8faff;
+        }
+
+        #readContent .reply-form textarea {
+            width: 100%;
+            box-sizing: border-box;
+            min-height: 65px;
+            padding: 10px;
+            border: 1px solid #e1e5ed;
+            border-radius: 8px;
+            resize: vertical;
+            font-size: 13px;
+        }
+
+        #readContent .reply-form-actions {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #readContent .empty {
+            padding: 24px 12px;
+            color: #9298a5;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        /* =====================================
+           모바일 화면
+        ===================================== */
+
+        @media (max-width: 700px) {
+            #readContent.detail-panel {
+                border-radius: 13px;
+            }
+
+            #readContent .detail-heading {
+                padding: 22px 19px 19px;
+            }
+
+            #readContent #detailTitle {
+                font-size: 21px;
+                line-height: 1.5;
+            }
+
+            #readContent .detail-content {
+                min-height: 180px;
+                padding: 23px 19px;
+                font-size: 15px;
+                line-height: 1.85;
+            }
+
+            #readContent .detail-actions {
+                padding: 15px 19px;
+            }
+
+            #readContent .edit-form {
+                padding: 22px 19px;
+            }
+
+            #readContent .comments-area {
+                padding: 24px 19px;
+            }
+
+            #readContent .comment-form {
+                padding: 12px;
+            }
+
+            #readContent .comment-row {
+                gap: 8px;
+            }
+
+            #readContent .comment-buttons {
+                gap: 7px;
+            }
+
+            #readContent .comment-replies {
+                margin-left: 8px;
+                padding: 13px 11px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            #readContent #detailTitle {
+                font-size: 19px;
+            }
+
+            #readContent .detail-actions {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            #readContent .action-group {
+                width: 100%;
+            }
+
+            #readContent .action-group button {
+                flex: 1;
+            }
+
+            #readContent .comment-row {
+                flex-direction: column;
+            }
+
+            #readContent .comment-buttons {
+                align-self: flex-end;
+            }
+
+            #readContent .comment-reply-item {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="auth-toolbar">
+        <span id="authStatus">로그인 확인 중...</span>
+
+        <div>
+            <a href="index.html" class="button light">목록으로</a>
+            <button
+                type="button"
+                class="button light"
+                id="logoutButton"
+                hidden
+            >
+                로그아웃
+            </button>
+        </div>
+    </div>
+
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">COMMUNITY</p>
+            <h1>게시글 보기</h1>
+            <p class="subtitle">게시글과 댓글을 확인해 보세요.</p>
+        </div>
+
+        <a href="index.html" class="button light">목록으로</a>
+    </header>
+
+    <div id="readPanel">
+
+        <div id="readError" class="panel empty" hidden>
+            게시글을 찾을 수 없습니다.
+        </div>
+
+        <main id="readContent" class="panel detail-panel" hidden>
+
+            <!-- 게시글 제목 및 작성자 -->
+            <div class="detail-heading">
+                <div>
+                    <span
+                        id="detailCategory"
+                        class="post-category detail-category"
+                    >
+                        기타
+                    </span>
+
+                    <h2 id="detailTitle"></h2>
+
+                    <div class="post-meta">
+                        <span id="detailAuthor"></span>
+                        <span id="detailDate"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 게시글 본문 -->
+            <div id="detailText" class="detail-content"></div>
+
+            <!-- 좋아요 및 게시글 관리 -->
+            <div class="detail-actions">
+
+                <button
+                    type="button"
+                    id="detailLikeButton"
+                    class="button like-button"
+                >
+                    ♥ 좋아요 0
+                </button>
+
+                <div class="action-group">
+                    <button
+                        type="button"
+                        id="editButton"
+                        class="button light"
+                    >
+                        수정
+                    </button>
+
+                    <button
+                        type="button"
+                        id="deleteButton"
+                        class="button danger-outline"
+                    >
+                        삭제
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- 게시글 수정 -->
+            <form id="editForm" class="edit-form" hidden>
+
+                <h3>게시글 수정</h3>
+
+                <label for="editCategory">카테고리</label>
+
+                <select id="editCategory" required>
+                    <option value="취미">취미</option>
+                    <option value="여행">여행</option>
+                    <option value="운동">운동</option>
+                    <option value="게임">게임</option>
+                    <option value="맛집">맛집</option>
+                    <option value="일상">일상</option>
+                    <option value="기타">기타</option>
+                </select>
+
+                <label for="editTitle">제목</label>
+
+                <input
+                    id="editTitle"
+                    type="text"
+                    maxlength="100"
+                    required
+                >
+
+                <label for="editContent">내용</label>
+
+                <textarea
+                    id="editContent"
+                    rows="8"
+                    required
+                ></textarea>
+
+                <div class="form-actions">
+                    <button
+                        type="button"
+                        id="cancelEditButton"
+                        class="button light"
+                    >
+                        취소
+                    </button>
+
+                    <button type="submit" class="button primary">
+                        수정 완료
+                    </button>
+                </div>
+
+            </form>
+
+            <!-- 댓글 -->
+            <section class="comments-area">
+
+                <h3>
+                    댓글
+                    <span id="commentCount" class="count">0</span>
+                </h3>
+
+                <form id="commentForm" class="comment-form">
+
+                    <textarea
+                        id="commentContent"
+                        rows="2"
+                        placeholder="댓글을 입력하세요"
+                        required
+                    ></textarea>
+
+                    <button type="submit" class="button primary">
+                        댓글 등록
+                    </button>
+
+                </form>
+
+                <div id="commentList" class="comment-list"></div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <footer>
+        COMMUNITY · 함께 만드는 편안한 소통 공간
+    </footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="script.js"></script>
+
+</body>
+</html>

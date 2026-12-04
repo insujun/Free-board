@@ -1,0 +1,321 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>관리자 페이지 - 자유게시판</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            background: #f4f6f8;
+            color: #263238;
+            font-family: Arial, "Noto Sans KR", sans-serif;
+        }
+
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .admin-header h1 {
+            margin: 0 0 8px;
+            font-size: 28px;
+        }
+
+        .admin-header p {
+            margin: 0;
+            color: #718096;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        button, .button {
+            border: 0;
+            border-radius: 8px;
+            padding: 10px 15px;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .button-light {
+            background: #e8edf2;
+            color: #334155;
+        }
+
+        .button-danger {
+            background: #e05252;
+            color: white;
+        }
+
+        .button-danger:hover {
+            background: #c83d3d;
+        }
+
+        .admin-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: #e4f5eb;
+            color: #16834a;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .summary-card {
+            padding: 22px;
+            border-radius: 14px;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+
+        .summary-card p {
+            margin: 0 0 10px;
+            color: #718096;
+        }
+
+        .summary-card strong {
+            font-size: 28px;
+        }
+
+        .admin-section {
+            margin-bottom: 24px;
+            padding: 22px;
+            border-radius: 14px;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 13px 10px;
+            border-bottom: 1px solid #edf0f2;
+            text-align: left;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #f8fafb;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        td.content-cell {
+            max-width: 300px;
+            overflow-wrap: anywhere;
+        }
+
+        .empty-message {
+            padding: 28px 10px;
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        .status-message {
+            margin-bottom: 18px;
+            padding: 14px;
+            border-radius: 9px;
+            background: #eaf2ff;
+            color: #2457a6;
+        }
+
+        .error-message {
+            background: #fff0f0;
+            color: #bd3434;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 14px;
+            }
+
+            .admin-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .admin-header h1 {
+                font-size: 23px;
+            }
+
+            .summary-grid {
+                gap: 10px;
+            }
+
+            .summary-card {
+                padding: 16px;
+            }
+
+            .summary-card strong {
+                font-size: 23px;
+            }
+
+            .admin-section {
+                padding: 16px;
+            }
+
+            .section-heading h2 {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="admin-container">
+
+    <header class="admin-header">
+        <div>
+            <span class="admin-badge">ADMINISTRATOR</span>
+            <h1>관리자 페이지</h1>
+            <p id="adminEmail">관리자 확인 중...</p>
+        </div>
+
+        <div class="header-buttons">
+            <a href="index.html" class="button button-light">게시판으로</a>
+            <button type="button" id="logoutButton" class="button button-light">
+                로그아웃
+            </button>
+        </div>
+    </header>
+
+    <div id="statusMessage" class="status-message">
+        관리자 권한을 확인하고 있습니다.
+    </div>
+
+    <div id="adminContent" class="hidden">
+
+        <div class="summary-grid">
+            <div class="summary-card">
+                <p>전체 게시글</p>
+                <strong id="postTotal">0</strong>
+            </div>
+
+            <div class="summary-card">
+                <p>전체 댓글 및 답글</p>
+                <strong id="commentTotal">0</strong>
+            </div>
+        </div>
+
+        <!-- 게시글 관리 -->
+        <section class="admin-section">
+            <div class="section-heading">
+                <h2>게시글 관리</h2>
+                <button type="button" id="refreshPostsButton" class="button button-light">
+                    새로고침
+                </button>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>제목</th>
+                            <th>작성자</th>
+                            <th>카테고리</th>
+                            <th>작성일</th>
+                            <th>관리</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminPostList">
+                        <tr>
+                            <td colspan="5" class="empty-message">
+                                게시글을 불러오는 중입니다.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 댓글 관리 -->
+        <section class="admin-section">
+            <div class="section-heading">
+                <h2>댓글 및 답글 관리</h2>
+                <button type="button" id="refreshCommentsButton" class="button button-light">
+                    새로고침
+                </button>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>작성자</th>
+                            <th>댓글 내용</th>
+                            <th>구분</th>
+                            <th>작성일</th>
+                            <th>관리</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminCommentList">
+                        <tr>
+                            <td colspan="5" class="empty-message">
+                                댓글을 불러오는 중입니다.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+</div>
+
+<script src="admin.js"></script>
+</body>
+</html>
